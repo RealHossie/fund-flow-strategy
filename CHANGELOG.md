@@ -40,6 +40,12 @@ First public release of the 资金驱动四项共振量化选股系统.
 ## [Unreleased]
 
 ### Added
+- `server.js` — 轻量 HTTP 看板服务器（Node 原生 `http`，端口 3099），零依赖
+  - `GET /` → 内嵌 HTML 暗色看板（策略开关 / 主池 / 观察池 / 模拟仓）
+  - `GET /api/report` → `data/fund_flow/latest_report.json`
+  - `GET /api/strategies` → `config/strategies_enabled.json`
+  - `POST /api/strategies` → 校验并写入策略开关与阈值
+  - `GET /api/status` → `{ running, time }` 健康检查
 - `update_history.js` — 每日增量更新历史数据脚本，支持单日更新和批量补全
 - 数据采集优先从 `history_30d` 读取，不再被旧数据覆盖
 - **全量采集**：`history_30d` 现在存储所有 5500 只股票的历史数据，不再只限于当前筛选池
@@ -71,4 +77,3 @@ First public release of the 资金驱动四项共振量化选股系统.
 - 自动止损执行
 - 回测引擎接入
 - 多数据源降级（AKShare备用）
-- Web 看板
