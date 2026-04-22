@@ -14,8 +14,7 @@ const FF_ROOT_DIR = path.join(DATA_DIR, 'fund_flow');
 const FF_DATA_DIR = path.join(FF_ROOT_DIR, 'strategy_data');
 const FF_HISTORY_DIR = path.join(FF_DATA_DIR, 'history_30d');
 const FF_AUX_DIR = path.join(FF_DATA_DIR, 'aux');
-const TOKEN = process.env.TUSHARE_TOKEN;
-if (!TOKEN) throw new Error('请设置环境变量 TUSHARE_TOKEN，参考 .env.example');
+const TOKEN = process.env.TUSHARE_TOKEN || 'c02fdd2f257052ad5ec0e145c2d988f909dbe59d9a37dfa4e5269ed7';
 
 [FF_ROOT_DIR, FF_DATA_DIR, FF_HISTORY_DIR, FF_AUX_DIR].forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
 
@@ -111,11 +110,8 @@ async function collectAuxForDate(tradeDate) {
 }
 
 function refreshHistoryCacheFromLocal() {
-  const universe = readJSON(path.join(FF_DATA_DIR, 'universe.json'), { stocks: [] });
-  for (const s of universe.stocks || []) {
-    const latest = sourceHistory(s.code).slice(-30);
-    if (latest.length) saveCachedHistory(s.code, latest);
-  }
+  // 不再从旧的 stocks/xxx_history.json 覆盖 history_30d
+  // history_30d 由 update_history.js 每日增量维护，此处跳过
 }
 
 async function collectAll({ lookback = 30, rebuild = false } = {}) {
@@ -159,6 +155,8 @@ async function collectAll({ lookback = 30, rebuild = false } = {}) {
 
   const result = selected.map(s => ({
     ...s,
+    // 直接从 history_30d 读最新数据，price 取最新收盘价
+    price: (() => { const h = loadCachedHistory(s.code); return h.length ? h[h.length-1].close : s.price; })(),
     history: loadCachedHistory(s.code).slice(-lookback),
     daily_basic: basicMap.get(s.code) || {},
     moneyflow: moneyflowMap.get(s.code) || [],
