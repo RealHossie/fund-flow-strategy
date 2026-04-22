@@ -1,0 +1,10 @@
+{
+  "limit_up_cn": true,
+  "gap_fill_cn": true,
+  "consecutive_yang_cn": true,
+  "breakout_cn": true,
+  "fund_flow_cn": true,
+  "resonance_cn": true,
+  "min_main_score": 60,
+  "min_watch_score": 40
+}

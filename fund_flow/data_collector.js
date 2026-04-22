@@ -3,6 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { execSync } = require('child_process');
+require('../utils/env');
+const { requireEnv } = require('../utils/env');
 const { todayCN, lastTradingDay } = require('../utils/time_cn');
 const { retryAsync, sleep } = require('../utils/retry');
 const { filterStocks } = require('./stock_filter');
@@ -14,7 +16,7 @@ const FF_ROOT_DIR = path.join(DATA_DIR, 'fund_flow');
 const FF_DATA_DIR = path.join(FF_ROOT_DIR, 'strategy_data');
 const FF_HISTORY_DIR = path.join(FF_DATA_DIR, 'history_30d');
 const FF_AUX_DIR = path.join(FF_DATA_DIR, 'aux');
-const TOKEN = process.env.TUSHARE_TOKEN || 'c02fdd2f257052ad5ec0e145c2d988f909dbe59d9a37dfa4e5269ed7';
+const TOKEN = requireEnv('TUSHARE_TOKEN');
 
 [FF_ROOT_DIR, FF_DATA_DIR, FF_HISTORY_DIR, FF_AUX_DIR].forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
 

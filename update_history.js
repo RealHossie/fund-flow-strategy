@@ -17,6 +17,8 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+require('./utils/env');
+const { requireEnv } = require('./utils/env');
 const { retryAsync, sleep } = require('./utils/retry');
 const { todayCN, lastTradingDay, isTradingDay } = require('./utils/time_cn');
 
@@ -25,7 +27,7 @@ const DATA_DIR = path.join(BASE_DIR, 'data');
 const FF_ROOT_DIR = path.join(DATA_DIR, 'fund_flow');
 const FF_DATA_DIR = path.join(FF_ROOT_DIR, 'strategy_data');
 const FF_HISTORY_DIR = path.join(FF_DATA_DIR, 'history_30d');
-const TOKEN = process.env.TUSHARE_TOKEN || 'c02fdd2f257052ad5ec0e145c2d988f909dbe59d9a37dfa4e5269ed7';
+const TOKEN = requireEnv('TUSHARE_TOKEN');
 
 function readJSON(file, fallback = null) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }

@@ -43,6 +43,24 @@ First public release of the 资金驱动四项共振量化选股系统.
 - `update_history.js` — 每日增量更新历史数据脚本，支持单日更新和批量补全
 - 数据采集优先从 `history_30d` 读取，不再被旧数据覆盖
 - **全量采集**：`history_30d` 现在存储所有 5500 只股票的历史数据，不再只限于当前筛选池
+- `utils/env.js` — 极简 `.env` 加载器（无外部依赖），自动加载项目根目录的 `.env`
+- `config/strategies_enabled.json` — 6 个策略开关 + 2 个评分阈值
+  - `limit_up_cn` / `gap_fill_cn` / `consecutive_yang_cn` / `breakout_cn` / `fund_flow_cn` / `resonance_cn`
+  - `min_main_score` / `min_watch_score`
+- `fund_flow/signal_limit_up.js` — 高质量涨停板（拆分自 signal_detector）
+- `fund_flow/signal_gap.js` — 缺口不补（拆分自 signal_detector）
+- `fund_flow/signal_consecutive_yang.js` — 优质连阳（拆分自 signal_detector）
+- `fund_flow/signal_breakout.js` — 关键位放量突破（拆分自 signal_detector）
+- `fund_flow/strategy_resonance.js` — 四项共振主策略，读取 `strategies_enabled.json`，被禁用的子策略既不计入 hits 也不进入总分
+
+### Changed
+- `run_fund_flow.js` / `run_fund_flow_manual.js` 改为读取策略开关，并按 `min_main_score` / `min_watch_score` 阈值过滤池子；报告中新增"策略开关"行
+- `fund_flow/signal_detector.js` 退化为聚合层（仍可向后兼容旧调用方），实际逻辑分散到上述 5 个模块
+- `latest_report.json` 输出新增 `enabled` 字段，便于前端/下游消费
+
+### Security
+- **🚨 移除硬编码 token**：`update_history.js` 与 `fund_flow/data_collector.js` 不再 fallback 到硬编码的 TUSHARE_TOKEN，缺失时直接抛错；token 一律从 `.env` 读取
+- 新增 `.env`（已在 `.gitignore` 中）；`.env.example` 同步加入 `TUSHARE_API_ID` 字段
 
 ### Fixed
 - 修复持仓现价更新问题：`data_collector.js` 现在直接从 `history_30d` 读取最新收盘价

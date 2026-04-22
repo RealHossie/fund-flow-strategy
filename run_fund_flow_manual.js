@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { collectAll } = require('./fund_flow/data_collector');
 const { filterStocks, diversifyByIndustry } = require('./fund_flow/stock_filter');
-const { scoreStock } = require('./fund_flow/signal_detector');
+const { scoreStock, loadEnabledConfig } = require('./fund_flow/strategy_resonance');
 const { loadPortfolio, updateMarks } = require('./fund_flow/portfolio_manager');
 const { timestampCN, todayCN, lastTradingDay, hourCN } = require('./utils/time_cn');
 
@@ -40,14 +40,24 @@ async function main() {
   const tradeDate = getEffectiveDate();
   console.log('📅 使用交易日:', tradeDate);
 
+  const enabled = loadEnabledConfig();
+  const minMain = enabled.min_main_score || 60;
+  const minWatch = enabled.min_watch_score || 40;
+
   const dataset = await collectAll({ lookback: 30 });
   const pool = filterStocks(dataset.stocks).filter(s => (s.history || []).length >= 25);
-  const scored = pool.map(s => ({ ...s, score: scoreStock(s) }))
+  const scored = pool.map(s => ({ ...s, score: scoreStock(s, enabled) }))
     .filter(s => s.score.bucket !== 'discard')
     .sort((a, b) => b.score.totalScore - a.score.totalScore);
 
-  const mainPool = diversifyByIndustry(scored.filter(x => x.score.bucket === 'main'), 2).slice(0, 10);
-  const watchPool = diversifyByIndustry(scored.filter(x => x.score.bucket === 'watch'), 2).slice(0, 12);
+  const mainPool = diversifyByIndustry(
+    scored.filter(x => x.score.bucket === 'main' && x.score.totalScore >= minMain),
+    2
+  ).slice(0, 10);
+  const watchPool = diversifyByIndustry(
+    scored.filter(x => x.score.bucket === 'watch' && x.score.totalScore >= minWatch),
+    2
+  ).slice(0, 12);
 
   const priceMap = Object.fromEntries(dataset.stocks.map(s => [s.code, +(s.price || s.history?.slice(-1)[0]?.close || 0)]));
   const portfolio = updateMarks(priceMap);
@@ -56,10 +66,21 @@ async function main() {
   lines.push('📊 资金驱动策略盘后选股报告 | ' + tradeDate);
   lines.push('生成时间：' + timestampCN());
   lines.push('');
-  lines.push('🎯 策略逻辑：主池=4项同时满足；观察池=满足3项，或满足2项但强度较高');
+  lines.push('🎯 策略逻辑：主池=启用项全部命中；观察池=少命中1项，或命中≥2项且总分达阈值');
   lines.push('四项条件：高质量涨停 + 缺口不回补 + 优质连阳 + 关键位放量突破');
   lines.push('候选池：' + pool.length + '只 | 主池：' + mainPool.length + '只 | 观察池：' + watchPool.length + '只');
   lines.push('数据范围：专属目录 strategy_data，仅保留近30个交易日；日常盘后只增量更新当日数据');
+  lines.push('');
+  lines.push('🧩 策略开关 (config/strategies_enabled.json)');
+  lines.push(
+    '  涨停:' + (enabled.limit_up_cn ? '✅' : '❌') +
+    '  缺口:' + (enabled.gap_fill_cn ? '✅' : '❌') +
+    '  连阳:' + (enabled.consecutive_yang_cn ? '✅' : '❌') +
+    '  突破:' + (enabled.breakout_cn ? '✅' : '❌') +
+    '  资金流:' + (enabled.fund_flow_cn ? '✅' : '❌') +
+    '  共振:' + (enabled.resonance_cn ? '✅' : '❌') +
+    '  | 阈值 主池≥' + minMain + ' 观察池≥' + minWatch
+  );
   lines.push('');
   lines.push('💰 模拟仓概况');
   lines.push('- 初始资金：100万');
