@@ -72,6 +72,13 @@ First public release of the 资金驱动四项共振量化选股系统.
 - 修复持仓现价更新问题：`data_collector.js` 现在直接从 `history_30d` 读取最新收盘价
 - 修复 `refreshHistoryCacheFromLocal` 覆盖增量数据的问题
 - 修复新进池股票无历史数据的问题：现在全量采集，市值变化后符合条件的股票也有完整历史
+- **MW-60**：修复 `ensureStockList` 因缺失 `collectors/python/tushare_data.py` 而崩溃的问题
+  - 改为异步直接调 Tushare `stock_basic` + `daily_basic` 生成 `data/stocks/stock_list.json`
+  - `circ_mv` 按「元」存储（Tushare 返回单位为万元，已 × 1e4）以对齐 `stock_filter` 的阈值判断
+  - 若当日 `daily_basic` 尚未就绪，自动向前回退最多 5 个交易日
+  - 同步将 `rebuildHistoryCache` / `collectAll` 改为 `await ensureStockList()`
+  - 移除未使用的 `child_process.execSync` 依赖
+  - `data/stocks/` 目录不存在时自动创建
 
 ### Planned
 - 自动止损执行

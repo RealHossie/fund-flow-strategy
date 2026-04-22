@@ -2,7 +2,6 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { execSync } = require('child_process');
 require('../utils/env');
 const { requireEnv } = require('../utils/env');
 const { todayCN, lastTradingDay } = require('../utils/time_cn');
@@ -18,7 +17,7 @@ const FF_HISTORY_DIR = path.join(FF_DATA_DIR, 'history_30d');
 const FF_AUX_DIR = path.join(FF_DATA_DIR, 'aux');
 const TOKEN = requireEnv('TUSHARE_TOKEN');
 
-[FF_ROOT_DIR, FF_DATA_DIR, FF_HISTORY_DIR, FF_AUX_DIR].forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
+[STOCKS_DIR, FF_ROOT_DIR, FF_DATA_DIR, FF_HISTORY_DIR, FF_AUX_DIR].forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
 
 function callTushareAPI(apiName, params = {}, fields = []) {
   return new Promise((resolve, reject) => {
@@ -57,11 +56,73 @@ function getRecentTradeDays(n = 30) {
   return days.slice(-n);
 }
 
-function ensureStockList() {
+async function ensureStockList() {
   const file = path.join(STOCKS_DIR, 'stock_list.json');
   if (fs.existsSync(file)) return readJSON(file, {});
-  execSync('python3 collectors/python/tushare_data.py list > /tmp/ff_stock_list.json', { cwd: BASE_DIR, stdio: 'ignore' });
-  return readJSON(file, {});
+
+  // 1) 基本信息：代码、名称、行业、市场、上市日
+  const basicFields = ['ts_code', 'symbol', 'name', 'area', 'industry', 'market', 'list_date', 'is_hs'];
+  const basic = await retryAsync(
+    () => callTushareAPI('stock_basic', { list_status: 'L' }, basicFields),
+    { maxRetries: 3, delayMs: 1200 }
+  );
+  const basicRows = mapRows(basic);
+  await sleep(300);
+
+  // 2) 最新交易日的流通市值（circ_mv 来自 daily_basic，单位：万元）
+  // 无交易日历时 lastTradingDay 会原样返回今天；若今天的数据尚未就绪，向前回退最多 5 天
+  let tradeDate = lastTradingDay(todayCN());
+  let circMap = new Map();
+  let usedDate = '';
+  for (let i = 0; i < 5; i++) {
+    try {
+      const db = await retryAsync(
+        () => callTushareAPI('daily_basic', { trade_date: tradeDate }, ['ts_code', 'close', 'circ_mv']),
+        { maxRetries: 2, delayMs: 1200 }
+      );
+      const dbRows = mapRows(db);
+      if (dbRows.length > 0) {
+        circMap = new Map(dbRows.map(r => [String(r.ts_code || ''), r]));
+        usedDate = tradeDate;
+        break;
+      }
+    } catch (e) {
+      console.warn(`⚠️ daily_basic(${tradeDate}) 拉取失败：${e.message}`);
+    }
+    // 向前推一天继续尝试
+    const y = parseInt(tradeDate.slice(0, 4));
+    const m = parseInt(tradeDate.slice(4, 6)) - 1;
+    const d = parseInt(tradeDate.slice(6, 8));
+    const prev = new Date(Date.UTC(y, m, d - 1));
+    tradeDate = `${prev.getUTCFullYear()}${String(prev.getUTCMonth() + 1).padStart(2, '0')}${String(prev.getUTCDate()).padStart(2, '0')}`;
+    await sleep(300);
+  }
+  if (!usedDate) {
+    console.warn(`⚠️ 连续 5 个交易日均未取到 daily_basic，circ_mv 将为 0`);
+  }
+
+  // 3) 合并输出；circ_mv 统一换算为「元」供 stock_filter 消费（万元 × 1e4）
+  const stocks = basicRows.map(r => {
+    const ts = String(r.ts_code || '');
+    const db = circMap.get(ts) || {};
+    const circMvWan = +(db.circ_mv || 0);
+    return {
+      code: ts.slice(0, 6),
+      ts_code: ts,
+      name: r.name || '',
+      area: r.area || '',
+      industry: r.industry || '',
+      market: r.market || '',
+      list_date: String(r.list_date || ''),
+      is_hs: r.is_hs || '',
+      circ_mv: Math.round(circMvWan * 1e4),
+      price: +(db.close || 0)
+    };
+  });
+
+  const payload = { stocks, updated_at: todayCN(), trade_date: usedDate || tradeDate, count: stocks.length };
+  writeJSON(file, payload);
+  return payload;
 }
 
 function sourceHistory(code) {
@@ -74,8 +135,8 @@ function cacheHistoryFile(code) { return path.join(FF_HISTORY_DIR, `${code}.json
 function loadCachedHistory(code) { return readJSON(cacheHistoryFile(code), []); }
 function saveCachedHistory(code, rows) { writeJSON(cacheHistoryFile(code), rows.slice(-30)); }
 
-function rebuildHistoryCache() {
-  const stockList = ensureStockList();
+async function rebuildHistoryCache() {
+  const stockList = await ensureStockList();
   const selected = filterStocks(stockList.stocks || []);
   for (const s of selected) {
     const hist = sourceHistory(s.code).slice(-30);
@@ -117,9 +178,9 @@ function refreshHistoryCacheFromLocal() {
 }
 
 async function collectAll({ lookback = 30, rebuild = false } = {}) {
-  const stockList = ensureStockList();
+  const stockList = await ensureStockList();
   const selected = filterStocks(stockList.stocks || []);
-  if (rebuild || !fs.existsSync(path.join(FF_DATA_DIR, 'universe.json'))) rebuildHistoryCache();
+  if (rebuild || !fs.existsSync(path.join(FF_DATA_DIR, 'universe.json'))) await rebuildHistoryCache();
   else refreshHistoryCacheFromLocal();
 
   const tradeDays = getRecentTradeDays(lookback);
