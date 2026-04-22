@@ -124,28 +124,26 @@ function appendToHistoryCache(rows) {
   }
 
   let updated = 0;
-  let skipped = 0;
+  let created = 0;
+  let unchanged = 0;
 
   for (const [code, newRows] of byCode) {
     const file = path.join(FF_HISTORY_DIR, `${code}.json`);
-    if (!fs.existsSync(file)) { skipped++; continue; } // 只更新已在池子里的股票
-
     const existing = readJSON(file, []);
     const existingDates = new Set(existing.map(r => r.date));
 
-    // 追加不重复的新数据
     const toAdd = newRows.filter(r => !existingDates.has(r.date));
-    if (!toAdd.length) { skipped++; continue; }
+    if (!toAdd.length) { unchanged++; continue; }
 
     const merged = [...existing, ...toAdd]
       .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(-30); // 保留最近30条
+      .slice(-30);
 
     writeJSON(file, merged);
-    updated++;
+    if (existing.length === 0) created++; else updated++;
   }
 
-  return { updated, skipped };
+  return { updated, created, unchanged };
 }
 
 // 更新 dataset.json 里的 price 字段为最新收盘价
@@ -180,9 +178,9 @@ async function updateForDate(tradeDate) {
     console.log(`  ⚠️  ${tradeDate} 无数据（可能是非交易日）`);
     return false;
   }
-  const { updated, skipped } = appendToHistoryCache(rows);
+  const { updated, created, unchanged } = appendToHistoryCache(rows);
   const synced = syncDatasetPrices(rows);
-  console.log(`  📊 history_30d 更新 ${updated} 只，跳过 ${skipped} 只，dataset price 同步 ${synced} 只`);
+  console.log(`  📊 history_30d 更新 ${updated} 只，新建 ${created} 只，无变化 ${unchanged} 只，dataset price 同步 ${synced} 只`);
   return true;
 }
 
