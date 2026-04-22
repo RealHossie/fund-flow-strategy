@@ -42,10 +42,12 @@ First public release of the 资金驱动四项共振量化选股系统.
 ### Added
 - `update_history.js` — 每日增量更新历史数据脚本，支持单日更新和批量补全
 - 数据采集优先从 `history_30d` 读取，不再被旧数据覆盖
+- **全量采集**：`history_30d` 现在存储所有 5500 只股票的历史数据，不再只限于当前筛选池
 
 ### Fixed
 - 修复持仓现价更新问题：`data_collector.js` 现在直接从 `history_30d` 读取最新收盘价
 - 修复 `refreshHistoryCacheFromLocal` 覆盖增量数据的问题
+- 修复新进池股票无历史数据的问题：现在全量采集，市值变化后符合条件的股票也有完整历史
 
 ### Planned
 - 自动止损执行
