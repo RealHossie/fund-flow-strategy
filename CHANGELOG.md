@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+Format: [Semantic Versioning](https://semver.org/) | Date: YYYY-MM-DD
+
+---
+
+## [1.0.0] - 2026-04-22
+
+### 🎉 Initial Release
+
+First public release of the 资金驱动四项共振量化选股系统.
+
+### Core Features
+- **四项共振信号检测**：高质量涨停 / 缺口不回补 / 优质连阳 / 关键位放量突破
+- **基础池过滤**：A股主板/创业板/科创板，非ST，流通市值50-200亿，上市满1年，约2000+只
+- **主池/观察池分级**：主池=4项同时满足；观察池=满足3项或2项高强度
+- **行业分散**：同行业最多2只，避免集中持仓
+- **模拟仓管理**：初始100万，自动更新持仓市值/盈亏，止损-5%预警，止盈+10%提示
+- **Tushare Pro 数据源**：日线、资金流向、龙虎榜、每日指标，近30个交易日滚动存储
+- **盘后日频运行**：全部判断基于收盘后日线数据，非实时
+
+### Files
+- `fund_flow/data_collector.js` — Tushare 数据采集
+- `fund_flow/stock_filter.js` — 基础池过滤
+- `fund_flow/signal_detector.js` — 信号检测与打分
+- `fund_flow/portfolio_manager.js` — 模拟仓管理
+- `run_fund_flow.js` — 主入口
+- `run_fund_flow_manual.js` — 手动运行（详细日志）
+- `run_fund_flow_trade.js` — 模拟仓交易执行
+- `run_fund_flow_command.js` — 命令行交互桥接
+- `run_fund_flow_cron.js` — Cron 精简入口
+
+### Security
+- Tushare token 改为纯环境变量（`TUSHARE_TOKEN`），不再硬编码在源码中
+
+---
+
+## [Unreleased]
+
+### Planned
+- 自动止损执行
+- 回测引擎接入
+- 多数据源降级（AKShare备用）
+- Web 看板

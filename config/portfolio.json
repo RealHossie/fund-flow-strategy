@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "owner": "OJ",
+    "created": "2026-03-21",
+    "last_updated": "2026-03-21",
+    "total_assets": 185522.46,
+    "target_annual_return": 0.30,
+    "risk_profile": "aggressive",
+    "max_drawdown_tolerance": 0.25
+  },
+  "cash": {
+    "available": 60494.04,
+    "target_ratio": 0.10,
+    "target_amount": 18552.25
+  },
+  "holdings": [
+    {
+      "code": "159315",
+      "name": "黄金股ETF",
+      "shares": 56700,
+      "cost_price": 2.160,
+      "current_price": 1.786,
+      "market_value": 101226.20,
+      "pnl": -21188.98,
+      "pnl_ratio": -0.1731,
+      "current_ratio": 0.546,
+      "target_ratio": 0.10,
+      "target_amount": 18552.25,
+      "action": "reduce",
+      "reduce_plan": {
+        "phase1": 20000,
+        "phase2": 20000,
+        "phase3": "to_target"
+      }
+    },
+    {
+      "code": "000961",
+      "name": "创业板ETF联接A",
+      "market_value": 9653.32,
+      "shares": 2826.08,
+      "nav": 3.4158,
+      "current_ratio": 0.052,
+      "target_ratio": 0.05,
+      "action": "hold"
+    },
+    {
+      "code": "160119",
+      "name": "500ETF联接LOF",
+      "market_value": 14108.90,
+      "shares": 6488.34,
+      "nav": 2.1745,
+      "current_ratio": 0.076,
+      "target_ratio": 0.05,
+      "action": "hold"
+    }
+  ],
+  "target_allocation": {
+    "core": {
+      "ratio": 0.60,
+      "amount": 111313.48,
+      "positions": [
+        {
+          "code": "513870",
+          "name": "纳指100ETF",
+          "target_ratio": 0.18,
+          "target_amount": 33393.44,
+          "current_amount": 0,
+          "action": "build",
+          "build_plan": {
+            "phase1": 11131.15,
+            "phase2": 11131.15,
+            "phase3": 11131.14
+          }
+        },
+        {
+          "code": "513650",
+          "name": "标普500ETF",
+          "target_ratio": 0.12,
+          "target_amount": 22262.70,
+          "current_amount": 0,
+          "action": "build",
+          "build_plan": {
+            "phase1": 7420.90,
+            "phase2": 7420.90,
+            "phase3": 7420.90
+          }
+        },
+        {
+          "code": "159866",
+          "name": "日经ETF",
+          "target_ratio": 0.10,
+          "target_amount": 18552.25,
+          "current_amount": 0,
+          "action": "build",
+          "build_plan": {
+            "phase1": 6184.08,
+            "phase2": 6184.08,
+            "phase3": 6184.09
+          }
+        },
+        {
+          "code": "existing",
+          "name": "创业板+500联接",
+          "target_ratio": 0.20,
+          "target_amount": 37104.49,
+          "current_amount": 23762.22,
+          "action": "supplement"
+        }
+      ]
+    },
+    "satellite": {
+      "ratio": 0.30,
+      "amount": 55656.74,
+      "positions": [
+        {
+          "code": "159813",
+          "name": "半导体ETF",
+          "target_ratio": 0.14,
+          "target_amount": 25973.14,
+          "current_amount": 0,
+          "action": "build",
+          "build_plan": {
+            "phase1": 8657.71,
+            "phase2": 8657.71,
+            "phase3": 8657.72
+          }
+        },
+        {
+          "code": "159326",
+          "name": "电网设备ETF",
+          "target_ratio": 0.14,
+          "target_amount": 25973.14,
+          "current_amount": 0,
+          "action": "build",
+          "build_plan": {
+            "phase1": 8657.71,
+            "phase2": 8657.71,
+            "phase3": 8657.72
+          }
+        },
+        {
+          "code": "513730",
+          "name": "泛东南亚科技ETF",
+          "target_ratio": 0.08,
+          "target_amount": 14841.80,
+          "current_amount": 0,
+          "action": "build"
+        },
+        {
+          "code": "159100",
+          "name": "巴西ETF",
+          "target_ratio": 0.04,
+          "target_amount": 7420.90,
+          "current_amount": 0,
+          "action": "build"
+        }
+      ]
+    }
+  },
+  "watchlist": [
+    "159577",
+    "159866",
+    "159100",
+    "159813",
+    "159326",
+    "513650",
+    "513730",
+    "513870"
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "strategy_weights": {
+    "momentum": 0.40,
+    "mean_reversion": 0.30,
+    "risk_parity": 0.30
+  },
+  "buy_signals": {
+    "technical": {
+      "weight": 30,
+      "rules": [
+        {
+          "name": "突破20日均线",
+          "condition": "price > ma20",
+          "score": 10
+        },
+        {
+          "name": "RSI未超买",
+          "condition": "rsi < 70",
+          "score": 10
+        },
+        {
+          "name": "MACD金叉",
+          "condition": "macd_cross_up",
+          "score": 10
+        }
+      ]
+    },
+    "fundamental": {
+      "weight": 20,
+      "rules": [
+        {
+          "name": "估值合理",
+          "condition": "pe < industry_median",
+          "score": 10
+        },
+        {
+          "name": "成交量放大",
+          "condition": "volume > ma5_volume * 1.2",
+          "score": 10
+        }
+      ]
+    },
+    "momentum": {
+      "weight": 20,
+      "rules": [
+        {
+          "name": "近20日涨幅跑赢大盘",
+          "condition": "return_20d > benchmark_return_20d",
+          "score": 10
+        },
+        {
+          "name": "相对强弱>1",
+          "condition": "relative_strength > 1",
+          "score": 10
+        }
+      ]
+    },
+    "institution": {
+      "weight": 20,
+      "rules": [
+        {
+          "name": "机构评级看好",
+          "condition": "institution_rating >= 7",
+          "score": 10
+        },
+        {
+          "name": "研报推荐数量>=3",
+          "condition": "research_count >= 3",
+          "score": 10
+        }
+      ]
+    },
+    "capital_flow": {
+      "weight": 10,
+      "rules": [
+        {
+          "name": "连续净流入",
+          "condition": "net_inflow_days >= 3",
+          "score": 5
+        },
+        {
+          "name": "大单净流入",
+          "condition": "big_order_net > 0",
+          "score": 5
+        }
+      ]
+    },
+    "threshold": 60
+  },
+  "sell_signals": {
+    "technical": {
+      "weight": 30,
+      "rules": [
+        {
+          "name": "跌破20日均线",
+          "condition": "price < ma20",
+          "score": 10
+        },
+        {
+          "name": "RSI超卖反弹后回落",
+          "condition": "rsi < 30 && rsi_trend_down",
+          "score": 10
+        },
+        {
+          "name": "MACD死叉",
+          "condition": "macd_cross_down",
+          "score": 10
+        }
+      ]
+    },
+    "momentum": {
+      "weight": 20,
+      "rules": [
+        {
+          "name": "近20日跑输大盘",
+          "condition": "return_20d < benchmark_return_20d",
+          "score": 10
+        },
+        {
+          "name": "相对强弱<0.9",
+          "condition": "relative_strength < 0.9",
+          "score": 10
+        }
+      ]
+    },
+    "position": {
+      "weight": 20,
+      "rules": [
+        {
+          "name": "仓位超标>5%",
+          "condition": "current_ratio > target_ratio + 0.05",
+          "score": 10
+        },
+        {
+          "name": "单日涨幅>8%",
+          "condition": "daily_return > 0.08",
+          "score": 10
+        }
+      ]
+    },
+    "institution": {
+      "weight": 20,
+      "rules": [
+        {
+          "name": "机构下调评级",
+          "condition": "rating_downgrade",
+          "score": 10
+        },
+        {
+          "name": "机构减持",
+          "condition": "institution_reduce",
+          "score": 10
+        }
+      ]
+    },
+    "capital_flow": {
+      "weight": 10,
+      "rules": [
+        {
+          "name": "连续净流出",
+          "condition": "net_outflow_days >= 3",
+          "score": 5
+        },
+        {
+          "name": "大单净流出",
+          "condition": "big_order_net < 0",
+          "score": 5
+        }
+      ]
+    },
+    "threshold": 60
+  },
+  "risk_control": {
+    "single_trade": {
+      "max_single_buy_ratio": 0.05,
+      "max_position_ratio": 0.20,
+      "stop_loss_ratio": -0.08
+    },
+    "portfolio": {
+      "max_total_position": 0.90,
+      "max_single_direction": 0.40,
+      "max_correlation_sum": 0.50,
+      "correlation_threshold": 0.80
+    },
+    "drawdown": {
+      "level1_threshold": 0.15,
+      "level1_action": "reduce_satellite",
+      "level2_threshold": 0.20,
+      "level2_action": "reduce_to_70",
+      "level3_threshold": 0.25,
+      "level3_action": "emergency_stop"
+    },
+    "underperformance": {
+      "consecutive_months": 3,
+      "action": "pause_and_review"
+    }
+  },
+  "rebalance": {
+    "frequency": "monthly",
+    "deviation_threshold": 0.05,
+    "core_stable": true,
+    "satellite_rotation": true
+  },
+  "execution": {
+    "build_phases": 3,
+    "reduce_phases": 3,
+    "min_trade_amount": 1000,
+    "max_daily_trades": 3
+  }
+}

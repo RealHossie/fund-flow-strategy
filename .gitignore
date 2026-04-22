@@ -1,0 +1,21 @@
+# 数据文件（体积大，不入库）
+data/fund_flow/dataset.json
+data/fund_flow/strategy_data/aux/
+data/fund_flow/strategy_data/history_30d/
+data/portfolio/
+data/trades/
+data/stocks/
+data/*.json
+data/*.txt
+
+# 日志
+logs/
+
+# 敏感配置（含token/key）
+config/tushare_token.json
+.env
+*.env
+
+# 系统文件
+.DS_Store
+node_modules/
